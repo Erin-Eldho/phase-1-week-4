@@ -122,11 +122,11 @@ export function renderDetailPage(state, params, navigate, dispatch) {
         const formData = new FormData(form);
         const updatedMovie = {
             id: movie.id,
-            title: formData.get("title").trim(),
+            title: String(formData.get("title") ?? "").trim(),
             year: Number(formData.get("year")),
-            genre: formData.get("genre").trim(),
+            genre: String(formData.get("genre") ?? "").trim(),
             rating: Number(formData.get("rating")),
-            description: formData.get("description").trim()
+            description: String(formData.get("description") ?? "").trim()
         };
 
         if (

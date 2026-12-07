@@ -26,7 +26,7 @@ function reducer(state, action) {
             ...state,
             route: action.payload
         };
-        
+
         case "ADD_MOVIE": return {
             ...state,
             movies: [...state.movies, action.payload],
@@ -98,6 +98,9 @@ store.subscribe(renderApp);
 router.initRouter();
 
 document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
     const link = event.target.closest("[data-link]");
     if (!link) {
         return;
@@ -107,5 +110,4 @@ document.addEventListener("click", (event) => {
 });
 
 // Expose for browser-console testing.
-window.store = store;
-window.router = router;
+Object.assign(window, { store, router });
