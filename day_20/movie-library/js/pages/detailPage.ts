@@ -193,8 +193,7 @@ export function renderDetailPage(
         onClick: () => navigate("/list")
     });
 
-    let modal: HTMLDivElement;
-    modal = Modal({
+    const modal: HTMLDivElement = Modal({
         title: "Movie Information",
         message: `You are viewing ${movie.title}.`,
         isOpen: false,

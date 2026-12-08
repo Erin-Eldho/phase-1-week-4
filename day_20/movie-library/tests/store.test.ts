@@ -5,8 +5,8 @@ import {
     createStore,
     storageMiddleware,
     loadSavedState
-} from "../js/store.js";
-import type { Store, Reducer } from "../js/store.js";
+} from "@utils/store.js";
+import type { Store, Reducer } from "@utils/store.js";
 
 interface CounterState {
     count: number;
@@ -485,7 +485,8 @@ describe("TypeScript Type Checking in Tests", () => {
 });
 
 // Compile-time type checking
-if (false) {
-    // @ts-expect-error: Error: Argument of type 'string' is not assignable to parameter of type 'Movie'.
+function demonstrateTypeError(): void {
+    // @ts-expect-error: Argument of type 'string' is not assignable to parameter of type 'Movie'.
     getMovieTitle("Inception");
 }
+void demonstrateTypeError;

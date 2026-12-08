@@ -1,8 +1,8 @@
 /** @jest-environment jsdom */
 
 import { jest } from "@jest/globals";
-import { createRouter } from "../js/router.js";
-import { createStore } from "../js/store.js";
+import { createRouter } from "@utils/router.js";
+import { createStore } from "@utils/store.js";
 
 type TestPage = (
     state: TestState,

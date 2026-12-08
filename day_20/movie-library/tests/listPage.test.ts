@@ -3,7 +3,7 @@
 import { jest } from "@jest/globals";
 import { renderListPage } from "../js/pages/listPage.js";
 import type { AppState, AppAction } from "../js/main.js";
-import type { Dispatch } from "../js/store.js";
+import type { Dispatch } from "@utils/store.js";
 
 describe("Movies List Page", () => {
     let state: AppState;
