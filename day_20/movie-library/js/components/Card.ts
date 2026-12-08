@@ -1,4 +1,4 @@
-import { Button } from "./Button.js";
+import { Button } from "@components/Button.js";
 import type { Movie } from "../movieData.js";
 
 export function Card(

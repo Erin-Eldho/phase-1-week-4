@@ -1,8 +1,8 @@
-import { Card } from "../components/Card.js";
-import { Button } from "../components/Button.js";
+import { Card } from "@components/Card.js";
+import { Button } from "@components/Button.js";
 import type { Movie } from "../movieData.js";
 import type { AppState, AppAction } from "../main.js";
-import type { Dispatch } from "../store.js";
+import type { Dispatch } from "@utils/store.js";
 
 interface ListPageField {
     name: "title" | "year" | "genre" | "rating" | "description";

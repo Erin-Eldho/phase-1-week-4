@@ -18,6 +18,8 @@ module.exports = {
     },
 
     moduleNameMapper: {
+        "^@components/(.*)\\.js$": "<rootDir>/js/components/$1.ts",
+        "^@utils/(.*)\\.js$": "<rootDir>/js/$1.ts",
         "^(\\.{1,2}/.*)\\.js$": "$1"
     },
 

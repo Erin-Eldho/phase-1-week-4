@@ -1,5 +1,5 @@
 import type { AppState, AppAction } from "../main.js";
-import type { Dispatch } from "../store.js";
+import type { Dispatch } from "@utils/store.js";
 
 export function renderSettingsPage(
     state: AppState,

@@ -7,7 +7,14 @@
         "checkJs": true,
         "strict": true,
         "esModuleInterop": true,
-        "isolatedModules": true
+        "isolatedModules": true,
+        "baseUrl": ".",
+        "paths": {
+            "@components/*": ["js/components/*"],
+            "@utils/*": ["js/*"]
+        },
+        "declaration": true,
+        "outDir": "dist"
     },
     "include": [
         "js/**/*.ts",

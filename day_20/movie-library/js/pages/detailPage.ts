@@ -1,8 +1,8 @@
-import { Button } from "../components/Button.js";
-import { Modal } from "../components/Modal.js";
+import { Button } from "@components/Button.js";
+import { Modal } from "@components/Modal.js";
 import type { Movie } from "../movieData.js";
 import type { AppState, AppAction } from "../main.js";
-import type { Dispatch } from "../store.js";
+import type { Dispatch } from "@utils/store.js";
 
 interface DetailPageField {
     name: "title" | "year" | "genre" | "rating" | "description";

@@ -1,8 +1,8 @@
-import { createStore, storageMiddleware, loadSavedState } from "./store.js";
-import { createRouter } from "./router.js";
+import { createStore, storageMiddleware, loadSavedState } from "@utils/store.js";
+import { createRouter } from "@utils/router.js";
 import { movies } from "./movieData.js";
 import type { Movie } from "./movieData.js";
-import type { Dispatch } from "./store.js";
+import type { Dispatch } from "@utils/store.js";
 import { renderHomePage } from "./pages/homePage.js";
 import { renderListPage } from "./pages/listPage.js";
 import { renderDetailPage } from "./pages/detailPage.js";
