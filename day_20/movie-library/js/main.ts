@@ -8,12 +8,22 @@ import { renderListPage } from "./pages/listPage.js";
 import { renderDetailPage } from "./pages/detailPage.js";
 import { renderSettingsPage } from "./pages/settingsPage.js";
 
+/**
+ * Defines the current routing information stored in application state.
+ * Record<string, string> represents URL parameters as key-value pairs.
+ * The component can be null when no matching route is found.
+ */
 interface RouteState {
     path: string;
     params: Record<string, string>;
     component: PageComponent | null;
 }
 
+
+/**
+ * Defines the complete state structure of the Movie Library application.
+ * It contains the current route, movie collection, application settings, loading status, and error information.
+ */
 export interface AppState {
     route: RouteState;
     movies: Movie[];
@@ -24,6 +34,12 @@ export interface AppState {
     error: string | null;
 }
 
+
+/**
+ * Defines the function signature shared by all application page components.
+ * Each page receives the current application state, route parameters,
+ * navigation function, and action dispatcher, and returns an HTML element.
+ */
 type PageComponent = (
     state: AppState,
     params: Record<string, string>,
@@ -31,6 +47,14 @@ type PageComponent = (
     dispatch: Dispatch<AppAction>
 ) => HTMLElement;
 
+
+/**
+ * Defines all actions that can update the Movie Library application state.
+ * This discriminated union uses the type property to identify each action
+ * and determine the corresponding payload type.
+ * It ensures that each action has the correct payload structure,
+ * preventing invalid actions from being dispatched.
+ */
 export type AppAction =
     | {
         type: "SET_ROUTE";

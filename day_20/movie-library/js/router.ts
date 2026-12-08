@@ -1,8 +1,22 @@
+/**
+ * Defines a registered application route and its associated component.
+ * The generic parameter allows the router to support different
+ * component types without depending on a specific page implementation.
+ *
+ * @template TComponent - The type of the component associated with the route.
+ */
 interface Route<TComponent> {
     path: string;
     component: TComponent;
 }
 
+/**
+ * Defines the SET_ROUTE action dispatched when the active route changes.
+ * The generic component type ensures that the route payload contains
+ * a component compatible with the router configuration.
+ *
+ * @template TComponent - The type of the route component.
+ */
 interface RouteAction<TComponent> {
     type: "SET_ROUTE";
     payload: {
@@ -12,16 +26,34 @@ interface RouteAction<TComponent> {
     };
 }
 
+
+/**
+ * Defines the store interface required by the router.
+ * It uses a generic component type so the router can dispatch route
+ * actions without depending on the complete application store.
+ *
+ * @template TComponent - The type of the component managed by the router.
+ */
 interface RouterStore<TComponent> {
     dispatch(action: RouteAction<TComponent>): unknown;
 }
 
+
+/**
+ * Creates a client-side router for registering routes, navigating
+ * between pages, matching URL paths, and handling browser history.
+ * Generics allow the router to work with different component types.
+ *
+ * @template TComponent - The type of the components registered with the router.
+ * @param store - The store used to dispatch route changes.
+ * @returns Router methods for registering routes, navigating,
+ * and initializing the router.
+ */
 export function createRouter<TComponent>(
     store: RouterStore<TComponent>
 ) {
     const routes: Route<TComponent>[] = [];
     const basePath = "/phase-1-week-4";
-
     function getBasePath(): string {
         const pathname = window.location.pathname;
         if (pathname === basePath || pathname.startsWith(`${basePath}/`)) {
