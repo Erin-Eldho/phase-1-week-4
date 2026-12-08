@@ -1,6 +1,13 @@
 import { Button } from "./Button.js";
+import type { Movie } from "../movieData.js";
 
-export function Card(movie, onViewDetails, onEdit, onDelete, showActions = false) {
+export function Card(
+    movie: Movie,
+    onViewDetails: () => void,
+    onEdit?: () => void,
+    onDelete?: () => void,
+    showActions = false
+): HTMLElement {
     const card = document.createElement("article");
     card.className = "movie-card";
 

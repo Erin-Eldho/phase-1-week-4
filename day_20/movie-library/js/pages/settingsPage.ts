@@ -1,4 +1,12 @@
-export function renderSettingsPage(state, _params, _navigate, dispatch) {
+import type { AppState, AppAction } from "../main.js";
+import type { Dispatch } from "../store.js";
+
+export function renderSettingsPage(
+    state: AppState,
+    _params: Record<string, string>,
+    _navigate: (path: string) => void,
+    dispatch: Dispatch<AppAction>
+): HTMLElement {
     const page = document.createElement("section");
     page.className = "page settings-page";
 

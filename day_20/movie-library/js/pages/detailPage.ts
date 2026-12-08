@@ -1,10 +1,23 @@
 import { Button } from "../components/Button.js";
 import { Modal } from "../components/Modal.js";
+import type { Movie } from "../movieData.js";
+import type { AppState, AppAction } from "../main.js";
+import type { Dispatch } from "../store.js";
 
-export function renderDetailPage(state, params, navigate, dispatch) {
+interface DetailPageField {
+    name: "title" | "year" | "genre" | "rating" | "description";
+    label: string;
+    type: "text" | "number";
+}
+
+export function renderDetailPage(
+    state: AppState,
+    params: Record<string, string>,
+    navigate: (path: string) => void,
+    dispatch: Dispatch<AppAction>
+): HTMLElement {
     const page = document.createElement("section");
     page.className = "page detail-page";
-
     const movie = state.movies.find(
         (item) => item.id === params.id
     );
@@ -41,7 +54,7 @@ export function renderDetailPage(state, params, navigate, dispatch) {
     const form = document.createElement("form");
     form.className = "movie-form";
 
-    const fields = [
+    const fields: DetailPageField[] = [
         { name: "title", label: "Title", type: "text" },
         { name: "year", label: "Year", type: "number" },
         { name: "genre", label: "Genre", type: "text" },
@@ -56,7 +69,7 @@ export function renderDetailPage(state, params, navigate, dispatch) {
         const input = document.createElement("input");
         input.name = field.name;
         input.type = field.type;
-        input.value = movie[field.name];
+        input.value = String(movie[field.name]);
         input.required = true;
 
         if (field.name === "rating") {
@@ -91,7 +104,9 @@ export function renderDetailPage(state, params, navigate, dispatch) {
     loadingMessage.className = "loading-message";
     loadingMessage.textContent = state.loading ? "Please wait..." : "";
 
-    async function performOperation(operation) {
+    async function performOperation(
+        operation: () => Promise<void>
+    ): Promise<void> {
         dispatch({
             type: "SET_LOADING",
             payload: true
@@ -104,10 +119,12 @@ export function renderDetailPage(state, params, navigate, dispatch) {
 
         try {
             await Promise.resolve().then(operation);
-        } catch (error) {
+        } catch (error: unknown) {
             dispatch({
                 type: "SET_ERROR",
-                payload: error.message || "Operation failed."
+                payload: error instanceof Error
+                    ? error.message
+                    : "Operation failed."
             });
         } finally {
             dispatch({
@@ -117,10 +134,10 @@ export function renderDetailPage(state, params, navigate, dispatch) {
         }
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", (event: SubmitEvent) => {
         event.preventDefault();
         const formData = new FormData(form);
-        const updatedMovie = {
+        const updatedMovie: Movie = {
             id: movie.id,
             title: String(formData.get("title") ?? "").trim(),
             year: Number(formData.get("year")),
@@ -158,7 +175,6 @@ export function renderDetailPage(state, params, navigate, dispatch) {
         className: "button delete-button",
         onClick: () => {
             const confirmed = window.confirm(`Are you sure you want to delete ${movie.title}?`);
-
             if (confirmed) {
                 performOperation(async () => {
                     dispatch({
@@ -177,7 +193,7 @@ export function renderDetailPage(state, params, navigate, dispatch) {
         onClick: () => navigate("/list")
     });
 
-    let modal;
+    let modal: HTMLDivElement;
     modal = Modal({
         title: "Movie Information",
         message: `You are viewing ${movie.title}.`,
@@ -213,6 +229,5 @@ export function renderDetailPage(state, params, navigate, dispatch) {
         errorMessage,
         detailActions
     );
-
     return page;
 }

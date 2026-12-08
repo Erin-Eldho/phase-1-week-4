@@ -194,4 +194,23 @@ describe("Router", () => {
         expect(store.getState().route.path).toBe("/list");
         expect(container.textContent).toBe("Movies Page");
     });
+
+    test("handles routes with a different number of path segments", () => {
+        router.register("/detail/:id", () => document.createElement("div"));
+        router.navigate("/detail");
+        expect(store.getState().route.component).toBe(null);
+        expect(container.textContent).toBe("Page Not Found");
+    });
+
+    test("adds a leading slash when navigating with a relative path", () => {
+        const homePage = () => {
+            const element = document.createElement("h1");
+            element.textContent = "Home Page";
+            return element;
+        };
+        router.register("/home", homePage);
+        router.navigate("home");
+        expect(window.location.pathname).toBe("/home");
+        expect(container.textContent).toBe("Home Page");
+    });
 });

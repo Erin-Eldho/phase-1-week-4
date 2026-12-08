@@ -1,7 +1,21 @@
 import { Card } from "../components/Card.js";
 import { Button } from "../components/Button.js";
+import type { Movie } from "../movieData.js";
+import type { AppState, AppAction } from "../main.js";
+import type { Dispatch } from "../store.js";
 
-export function renderListPage(state, params, navigate, dispatch) {
+interface ListPageField {
+    name: "title" | "year" | "genre" | "rating" | "description";
+    label: string;
+    type: "text" | "number";
+}
+
+export function renderListPage(
+    state: AppState,
+    _params: Record<string, string>,
+    navigate: (path: string) => void,
+    dispatch: Dispatch<AppAction>
+): HTMLElement {
     const page = document.createElement("section");
     page.className = "page list-page";
 
@@ -14,7 +28,7 @@ export function renderListPage(state, params, navigate, dispatch) {
     const form = document.createElement("form");
     form.className = "movie-form";
 
-    const fields = [
+    const fields: ListPageField[] = [
         { name: "title", label: "Title", type: "text" },
         { name: "year", label: "Year", type: "number" },
         { name: "genre", label: "Genre", type: "text" },
@@ -25,7 +39,6 @@ export function renderListPage(state, params, navigate, dispatch) {
     fields.forEach((field) => {
         const label = document.createElement("label");
         label.textContent = field.label;
-
         const input = document.createElement("input");
         input.name = field.name;
         input.type = field.type;
@@ -45,9 +58,12 @@ export function renderListPage(state, params, navigate, dispatch) {
         form.appendChild(label);
     });
 
-    const submitButton = Button({text: "Add Movie", type: "submit"});
-    form.appendChild(submitButton);
+    const submitButton = Button({
+        text: "Add Movie",
+        type: "submit"
+    });
 
+    form.appendChild(submitButton);
     const errorMessage = document.createElement("p");
     errorMessage.className = "error-message";
     errorMessage.setAttribute("role", "alert");
@@ -59,7 +75,6 @@ export function renderListPage(state, params, navigate, dispatch) {
     const loadingMessage = document.createElement("p");
     loadingMessage.className = "loading-message";
     loadingMessage.textContent = state.loading ? "Please wait..." : "";
-
     const movieContainer = document.createElement("div");
     movieContainer.className = "movie-grid";
 
@@ -84,7 +99,9 @@ export function renderListPage(state, params, navigate, dispatch) {
         movieContainer.appendChild(card);
     });
 
-    async function performOperation(operation) {
+    async function performOperation(
+        operation: () => Promise<void>
+    ): Promise<void> {
         dispatch({
             type: "SET_LOADING",
             payload: true
@@ -97,10 +114,10 @@ export function renderListPage(state, params, navigate, dispatch) {
 
         try {
             await Promise.resolve().then(operation);
-        } catch (error) {
+        } catch (error: unknown) {
             dispatch({
                 type: "SET_ERROR",
-                payload: error.message || "Operation failed."
+                payload: error instanceof Error? error.message: "Operation failed."
             });
         } finally {
             dispatch({
@@ -110,10 +127,10 @@ export function renderListPage(state, params, navigate, dispatch) {
         }
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", (event: SubmitEvent) => {
         event.preventDefault();
         const formData = new FormData(form);
-        const newMovie = {
+        const newMovie: Movie = {
             id: crypto.randomUUID(),
             title: String(formData.get("title") ?? "").trim(),
             year: Number(formData.get("year")),
@@ -148,6 +165,13 @@ export function renderListPage(state, params, navigate, dispatch) {
         });
     });
 
-    page.append(heading, formHeading, form, loadingMessage, errorMessage, movieContainer);
+    page.append(
+        heading,
+        formHeading,
+        form,
+        loadingMessage,
+        errorMessage,
+        movieContainer
+    );
     return page;
 }

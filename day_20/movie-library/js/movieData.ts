@@ -1,4 +1,13 @@
-export const movies = [
+export interface Movie {
+    id: string;
+    title: string;
+    year: number;
+    genre: string;
+    rating: number;
+    description: string;
+}
+
+export const movies: Movie[] = [
     {
         id: "1",
         title: "Inception",
@@ -41,6 +50,6 @@ export const movies = [
     }
 ];
 
-export function getMovieById(id) {
+export function getMovieById(id: string | number): Movie | undefined {
     return movies.find((movie) => movie.id === String(id));
 }

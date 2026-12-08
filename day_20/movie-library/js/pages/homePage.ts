@@ -1,6 +1,15 @@
 import { Card } from "../components/Card.js";
+import type { Movie } from "../movieData.js";
 
-export function renderHomePage(state, _params, navigate) {
+interface HomePageState {
+    movies: Movie[];
+}
+
+export function renderHomePage(
+    state: HomePageState,
+    _params: Record<string, string>,
+    navigate: (path: string) => void
+): HTMLElement {
     const page = document.createElement("section");
     page.className = "page home-page";
 
@@ -16,12 +25,8 @@ export function renderHomePage(state, _params, navigate) {
     const movieContainer = document.createElement("div");
     movieContainer.className = "movie-grid";
 
-    
     state.movies.slice(0, 3).forEach((movie) => {
-        const card = Card(
-            movie,
-            () => navigate(`/detail/${movie.id}`)
-        );
+        const card = Card(movie, () => navigate(`/detail/${movie.id}`));
         movieContainer.appendChild(card);
     });
 

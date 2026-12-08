@@ -205,4 +205,9 @@ describe("Load Saved State", () => {
         expect(loadSavedState(initialState)).toEqual(initialState);
         consoleSpy.mockRestore();
     });
+
+    test("returns initial state when saved data is not an object", () => {
+        localStorage.setItem("movie-library-state", "null");
+        expect(loadSavedState(initialState)).toEqual(initialState);
+    });
 });

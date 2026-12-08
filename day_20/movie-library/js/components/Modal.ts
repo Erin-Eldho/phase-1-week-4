@@ -1,6 +1,18 @@
 import { Button } from "./Button.js";
 
-export function Modal({title, message, isOpen = false, onClose}) {
+interface ModalOptions {
+    title: string;
+    message: string;
+    isOpen?: boolean;
+    onClose?: () => void;
+}
+
+export function Modal({
+    title,
+    message,
+    isOpen = false, 
+    onClose
+}: ModalOptions): HTMLDivElement {
     const modal = document.createElement("div");
     modal.className = "modal";
     modal.hidden = !isOpen;
@@ -34,6 +46,5 @@ export function Modal({title, message, isOpen = false, onClose}) {
             }
         }
     });
-
     return modal;
 }
