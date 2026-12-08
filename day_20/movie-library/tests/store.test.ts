@@ -266,3 +266,226 @@ describe("Load Saved State", () => {
         expect(loadSavedState(initialState)).toEqual(initialState);
     });
 });
+
+interface Movie {
+    id: string;
+    title: string;
+    year: number;
+}
+
+interface MovieLibraryState {
+    route: {
+        path: string;
+        params: Record<string, string>;
+        component: null;
+    };
+    movies: Movie[];
+    settings: {
+        darkMode: boolean;
+    };
+    loading: boolean;
+    error: string | null;
+}
+
+type MovieLibraryAction =
+    | { type: "ADD_MOVIE"; payload: Movie }
+    | { type: "DELETE_MOVIE"; payload: string }
+    | { type: "SET_LOADING"; payload: boolean }
+    | { type: "SET_ERROR"; payload: string | null }
+    | { type: "UPDATE_SETTINGS"; payload: Partial<MovieLibraryState["settings"]>; };
+
+describe("Typed Movie Library State Manager", () => {
+    const initialState: MovieLibraryState = {
+        route: {
+            path: "/",
+            params: {},
+            component: null
+        },
+        movies: [],
+        settings: {
+            darkMode: false
+        },
+        loading: false,
+        error: null
+    };
+
+    const movieReducer: Reducer<
+        MovieLibraryState,
+        MovieLibraryAction
+    > = (state, action) => {
+        switch (action.type) {
+            case "ADD_MOVIE":
+                return {
+                    ...state,
+                    movies: [...state.movies, action.payload]
+                };
+
+            case "DELETE_MOVIE":
+                return {
+                    ...state,
+                    movies: state.movies.filter(
+                        (movie) => movie.id !== action.payload
+                    )
+                };
+
+            case "SET_LOADING":
+                return {
+                    ...state,
+                    loading: action.payload
+                };
+
+            case "SET_ERROR":
+                return {
+                    ...state,
+                    error: action.payload
+                };
+
+            case "UPDATE_SETTINGS":
+                return {
+                    ...state,
+                    settings: {
+                        ...state.settings,
+                        ...action.payload
+                    }
+                };
+
+            default:
+                return state;
+        }
+    };
+
+    let store: Store<MovieLibraryState, MovieLibraryAction>;
+    beforeEach(() => {
+        store = createStore(initialState, movieReducer);
+    });
+
+    test("dispatches a typed ADD_MOVIE action", () => {
+        const movie: Movie = {
+            id: "1",
+            title: "Inception",
+            year: 2010
+        };
+
+        store.dispatch({
+            type: "ADD_MOVIE",
+            payload: movie
+        });
+
+        expect(store.getState().movies).toEqual([movie]);
+    });
+
+    test("dispatches a typed DELETE_MOVIE action", () => {
+        const movie: Movie = {
+            id: "1",
+            title: "Inception",
+            year: 2010
+        };
+
+        store.dispatch({
+            type: "ADD_MOVIE",
+            payload: movie
+        });
+
+        store.dispatch({
+            type: "DELETE_MOVIE",
+            payload: "1"
+        });
+
+        expect(store.getState().movies).toEqual([]);
+    });
+
+    test("dispatches a typed SET_LOADING action", () => {
+        store.dispatch({
+            type: "SET_LOADING",
+            payload: true
+        });
+        expect(store.getState().loading).toBe(true);
+    });
+
+    test("dispatches a typed SET_ERROR action", () => {
+        store.dispatch({
+            type: "SET_ERROR",
+            payload: "Unable to load movies"
+        });
+        expect(store.getState().error).toBe("Unable to load movies");
+    });
+
+    test("updates settings without changing other state properties", () => {
+        store.dispatch({
+            type: "UPDATE_SETTINGS",
+            payload: {
+                darkMode: true
+            }
+        });
+
+        expect(store.getState().settings.darkMode).toBe(true);
+        expect(store.getState().route).toEqual(initialState.route);
+        expect(store.getState().movies).toEqual([]);
+        expect(store.getState().loading).toBe(false);
+    });
+
+    test("maintains the correct state shape after multiple actions", () => {
+        store.dispatch({
+            type: "ADD_MOVIE",
+            payload: {
+                id: "2",
+                title: "Interstellar",
+                year: 2014
+            }
+        });
+
+        store.dispatch({
+            type: "SET_LOADING",
+            payload: true
+        });
+
+        store.dispatch({
+            type: "UPDATE_SETTINGS",
+            payload: {
+                darkMode: true
+            }
+        });
+
+        const state = store.getState();
+        expect(state).toEqual({
+            route: {
+                path: "/",
+                params: {},
+                component: null
+            },
+            movies: [
+                {
+                    id: "2",
+                    title: "Interstellar",
+                    year: 2014
+                }
+            ],
+            settings: {
+                darkMode: true
+            },
+            loading: true,
+            error: null
+        });
+    });
+});
+
+function getMovieTitle(movie: Movie): string {
+    return movie.title;
+}
+
+describe("TypeScript Type Checking in Tests", () => {
+    test("accepts correctly typed movie data", () => {
+        const movie: Movie = {
+            id: "3",
+            title: "The Dark Knight",
+            year: 2008
+        };
+        expect(getMovieTitle(movie)).toBe("The Dark Knight");
+    });
+});
+
+// Compile-time type checking
+if (false) {
+    // @ts-expect-error: Error: Argument of type 'string' is not assignable to parameter of type 'Movie'.
+    getMovieTitle("Inception");
+}
