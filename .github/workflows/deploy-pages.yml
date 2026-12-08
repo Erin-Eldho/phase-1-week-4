@@ -1,6 +1,6 @@
 name: Deploy Movie Library
 
-on:
+on: 
   push:
     branches:
       - day-20
@@ -20,7 +20,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     runs-on: ubuntu-latest
 
     steps:
@@ -30,31 +34,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare deployment files
-        run: |
-          mkdir -p day_20/movie-library/_site/js
-
-          cp day_20/movie-library/index.html day_20/movie-library/_site/
-          cp day_20/movie-library/404.html day_20/movie-library/_site/
-          cp -R day_20/movie-library/css day_20/movie-library/_site/
-          cp -R day_20/movie-library/dist/js/. day_20/movie-library/_site/js/
-
       - name: Upload Movie Library
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: day_20/movie-library/_site
+          path: day_20/movie-library
 
-  deploy:
-    needs: build
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
