@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "allowJs": true,
+        "checkJs": true,
+        "strict": true,
+        "esModuleInterop": true,
+        "isolatedModules": true,
+        "baseUrl": ".",
+        "paths": {
+            "@components/*": ["js/components/*"],
+            "@utils/*": ["js/*"]
+        },
+        "declaration": true,
+        "outDir": "dist"
+    },
+    "include": [
+        "js/**/*.ts",
+        "js/**/*.js",
+        "tests/**/*.ts"
+    ]
+}
