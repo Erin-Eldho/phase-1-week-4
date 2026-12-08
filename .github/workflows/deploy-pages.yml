@@ -41,7 +41,9 @@ jobs:
 
       - name: Compile TypeScript
         working-directory: day_20/movie-library
-        run: npx tsc --declaration false
+        run: |
+          npx tsc --declaration false
+          npx tsc-alias
 
       - name: Prepare deployment
         run: |
