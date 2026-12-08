@@ -1,13 +1,12 @@
 name: Deploy Movie Library
 
-on: 
+on:
   push:
     branches:
       - day-20
     paths:
       - "day_20/movie-library/**"
       - ".github/workflows/deploy-pages.yml"
-
   workflow_dispatch:
 
 permissions:
@@ -21,24 +20,45 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: day_20/movie-library
+        run: npm ci
+
+      - name: Compile TypeScript
+        working-directory: day_20/movie-library
+        run: npx tsc --declaration false
+
+      - name: Prepare deployment
+        run: |
+          mkdir -p _site/js
+          cp day_20/movie-library/index.html _site/
+          cp day_20/movie-library/404.html _site/
+          cp -R day_20/movie-library/css _site/
+          cp -R day_20/movie-library/dist/js/. _site/js/
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Movie Library
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          path: day_20/movie-library
+          path: _site
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
