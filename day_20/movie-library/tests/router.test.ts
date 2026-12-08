@@ -1,13 +1,34 @@
+/** @jest-environment jsdom */
+
 import { jest } from "@jest/globals";
 import { createRouter } from "../js/router.js";
 import { createStore } from "../js/store.js";
 
-describe("Router", () => {
-    let store;
-    let router;
-    let container;
+type TestPage = (
+    state: TestState,
+    params: Record<string, string>,
+    navigate: (path: string) => void
+) => HTMLElement;
 
-    const initialState = {
+interface TestState {
+    route: {
+        path: string;
+        params: Record<string, string>;
+        component: TestPage | null;
+    };
+}
+
+type TestAction = {
+    type: "SET_ROUTE";
+    payload: TestState["route"];
+};
+
+describe("Router", () => {
+    let store: ReturnType<typeof createStore<TestState, TestAction>>;
+    let router: ReturnType<typeof createRouter<TestPage>>;
+    let container: HTMLDivElement;
+
+    const initialState: TestState = {
         route: {
             path: "",
             params: {},
@@ -15,7 +36,7 @@ describe("Router", () => {
         }
     };
 
-    function reducer(state, action) {
+    function reducer(state: TestState, action: TestAction): TestState {
         if (action.type === "SET_ROUTE") {
             return {
                 ...state,
@@ -30,17 +51,14 @@ describe("Router", () => {
         container = document.createElement("div");
         document.body.appendChild(container);
         store = createStore(initialState, reducer);
-        router = createRouter(store);
-
+        router = createRouter<TestPage>(store);
         store.subscribe(() => {
             const state = store.getState();
             const route = state.route;
             container.replaceChildren();
 
             if (route.component) {
-                container.appendChild(
-                    route.component(state, route.params, router.navigate)
-                );
+                container.appendChild(route.component(state, route.params, router.navigate));
             } else {
                 container.textContent = "Page Not Found";
             }
@@ -52,7 +70,7 @@ describe("Router", () => {
     });
 
     test("navigates to a registered route and changes the URL", () => {
-        const homePage = () => {
+        const homePage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Home Page";
             return element;
@@ -65,7 +83,7 @@ describe("Router", () => {
     });
 
     test("renders the correct registered component", () => {
-        const listPage = () => {
+        const listPage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Movies Page";
             return element;
@@ -73,11 +91,11 @@ describe("Router", () => {
 
         router.register("/list", listPage);
         router.navigate("/list");
-        expect(container.querySelector("h1").textContent).toBe("Movies Page");
+        expect(container.querySelector("h1")?.textContent).toBe("Movies Page");
     });
 
     test("extracts dynamic route parameters", () => {
-        const detailPage = jest.fn((state, params) => {
+        const detailPage = jest.fn<TestPage>((state, params) => {
             const element = document.createElement("h1");
             element.textContent = `Movie ${params.id}`;
             return element;
@@ -102,7 +120,7 @@ describe("Router", () => {
     });
 
     test("navigates to home when the initial URL is root", () => {
-        const homePage = () => {
+        const homePage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Home Page";
             return element;
@@ -116,7 +134,7 @@ describe("Router", () => {
 
     test("renders the current route when the router is initialized", () => {
         window.history.replaceState({}, "", "/list");
-        const listPage = () => {
+        const listPage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Movies Page";
             return element;
@@ -128,13 +146,13 @@ describe("Router", () => {
     });
 
     test("handles browser back and forward navigation", () => {
-        const homePage = () => {
+        const homePage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Home Page";
             return element;
         };
 
-        const listPage = () => {
+        const listPage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Movies Page";
             return element;
@@ -153,7 +171,7 @@ describe("Router", () => {
 
     test("supports navigation under the GitHub Pages base path", () => {
         window.history.replaceState({}, "", "/phase-1-week-4/");
-        const homePage = () => {
+        const homePage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Home Page";
             return element;
@@ -168,7 +186,7 @@ describe("Router", () => {
 
     test("handles navigation when the base path has no trailing slash", () => {
         window.history.replaceState({}, "", "/phase-1-week-4");
-        const homePage = () => {
+        const homePage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Home Page";
             return element;
@@ -182,7 +200,7 @@ describe("Router", () => {
 
     test("handles navigation using a path that already includes the base path", () => {
         window.history.replaceState({}, "", "/phase-1-week-4/");
-        const listPage = () => {
+        const listPage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Movies Page";
             return element;
@@ -203,11 +221,12 @@ describe("Router", () => {
     });
 
     test("adds a leading slash when navigating with a relative path", () => {
-        const homePage = () => {
+        const homePage: TestPage = () => {
             const element = document.createElement("h1");
             element.textContent = "Home Page";
             return element;
         };
+
         router.register("/home", homePage);
         router.navigate("home");
         expect(window.location.pathname).toBe("/home");

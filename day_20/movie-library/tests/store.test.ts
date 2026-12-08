@@ -1,29 +1,62 @@
+/** @jest-environment jsdom */
+
 import { jest } from "@jest/globals";
-import { createStore, storageMiddleware, loadSavedState } from "../js/store.js";
+import {
+    createStore,
+    storageMiddleware,
+    loadSavedState
+} from "../js/store.js";
+import type { Store, Reducer } from "../js/store.js";
+
+interface CounterState {
+    count: number;
+}
+
+type CounterAction =
+    | { type: "INCREMENT" }
+    | { type: "DECREMENT" }
+    | { type: "UNKNOWN" }
+    | { type: "UPDATE"; payload?: number };
+
+interface SavedState {
+    route: {
+        path: string;
+        params: Record<string, string>;
+        component: null;
+    };
+    movies: { id: string; title: string }[];
+    settings: {
+        darkMode: boolean;
+    };
+    loading: boolean;
+    error: string | null;
+}
 
 describe("State Manager", () => {
-    let store;
-    const initialState = {
+    let store: Store<CounterState, CounterAction>;
+    const initialState: CounterState = {
         count: 0
     };
-    function reducer(state, action) {
+
+    const reducer: Reducer<CounterState, CounterAction> = (
+        state,
+        action
+    ) => {
         switch (action.type) {
             case "INCREMENT":
                 return {
                     ...state,
                     count: state.count + 1
                 };
-
             case "DECREMENT":
                 return {
                     ...state,
                     count: state.count - 1
                 };
-
             default:
                 return state;
         }
-    }
+    };
 
     beforeEach(() => {
         store = createStore(initialState, reducer);
@@ -39,21 +72,21 @@ describe("State Manager", () => {
     });
 
     test("notifies subscribers after state changes", () => {
-        const subscriber = jest.fn();
+        const subscriber = jest.fn<() => void>();
         store.subscribe(subscriber);
         store.dispatch({ type: "INCREMENT" });
         expect(subscriber).toHaveBeenCalledTimes(1);
     });
 
     test("does not notify subscribers when state does not change", () => {
-        const subscriber = jest.fn();
+        const subscriber = jest.fn<() => void>();
         store.subscribe(subscriber);
         store.dispatch({ type: "UNKNOWN" });
         expect(subscriber).not.toHaveBeenCalled();
     });
 
     test("allows a subscriber to unsubscribe", () => {
-        const subscriber = jest.fn();
+        const subscriber = jest.fn<() => void>();
         const unsubscribe = store.subscribe(subscriber);
         unsubscribe();
         store.dispatch({ type: "INCREMENT" });
@@ -61,7 +94,7 @@ describe("State Manager", () => {
     });
 
     test("does not fail when an already unsubscribed listener is removed again", () => {
-        const subscriber = jest.fn();
+        const subscriber = jest.fn<() => void>();
         const unsubscribe = store.subscribe(subscriber);
         unsubscribe();
         unsubscribe();
@@ -76,11 +109,14 @@ describe("Storage Middleware", () => {
     });
 
     test("saves updated state to localStorage", () => {
-        const reducer = (state, action) => {
+        const reducer: Reducer<CounterState, CounterAction> = (
+            state,
+            action
+        ) => {
             if (action.type === "UPDATE") {
                 return {
                     ...state,
-                    count: action.payload
+                    count: action.payload ?? 0
                 };
             }
             return state;
@@ -96,34 +132,52 @@ describe("Storage Middleware", () => {
             type: "UPDATE",
             payload: 5
         });
-        expect(JSON.parse(localStorage.getItem("movie-library-state"))).toEqual({ count: 5 });
+
+        expect(JSON.parse(localStorage.getItem("movie-library-state") ?? "null")).toEqual({count: 5});
     });
 
     test("uses a custom storage key", () => {
+        const reducer: Reducer<CounterState, CounterAction> = (state) => ({
+            ...state,
+            count: 1
+        });
+
         const store = createStore(
             { count: 0 },
-            (state) => ({ ...state, count: 1 }),
+            reducer,
             [storageMiddleware("custom-key")]
         );
         store.dispatch({ type: "UPDATE" });
-        expect(JSON.parse(localStorage.getItem("custom-key"))).toEqual({ count: 1 });
+        expect(JSON.parse(localStorage.getItem("custom-key") ?? "null")).toEqual({ count: 1 });
     });
 
     test("handles localStorage write errors", () => {
         const error = new Error("Storage unavailable");
-        const storageSpy = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-            throw error;
+        const storageSpy = jest
+            .spyOn(Storage.prototype, "setItem")
+            .mockImplementation(() => {
+                throw error;
+            });
+
+        const consoleSpy = jest
+            .spyOn(console, "error")
+            .mockImplementation(() => {});
+
+        const reducer: Reducer<CounterState, CounterAction> = (state) => ({
+            ...state,
+            count: 1
         });
-        const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
         const store = createStore(
             { count: 0 },
-            (state) => ({ ...state, count: 1 }),
+            reducer,
             [storageMiddleware()]
         );
 
         expect(() => {
             store.dispatch({ type: "UPDATE" });
         }).not.toThrow();
+
         expect(consoleSpy).toHaveBeenCalled();
         storageSpy.mockRestore();
         consoleSpy.mockRestore();
@@ -131,7 +185,7 @@ describe("Storage Middleware", () => {
 });
 
 describe("Load Saved State", () => {
-    const initialState = {
+    const initialState: SavedState = {
         route: {
             path: "",
             params: {},
@@ -195,6 +249,7 @@ describe("Load Saved State", () => {
                 }
             })
         );
+
         const result = loadSavedState(initialState);
         expect(result.route).toEqual(initialState.route);
     });

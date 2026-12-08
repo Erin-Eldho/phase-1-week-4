@@ -1,5 +1,6 @@
 module.exports = {
-    testEnvironment: "jsdom",
+    preset: "ts-jest",
+    testEnvironment: "node",
 
     testMatch: [
         "<rootDir>/tests/**/*.test.[jt]s"
